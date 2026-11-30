@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
-const formats = ["Live online", "In person", "Self-paced", "Corporate / group training", "Not sure yet"];
+const formats = ["Live online", "In person", "Self-paced", "E-course", "Corporate / group training", "Not sure yet"];
 export function TrainingInquiryForm() {
   const params = useSearchParams();
   const course = (params.get("course") || "").slice(0, 180);
