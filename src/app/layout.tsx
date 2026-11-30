@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   description: siteDescription,
   applicationName: "Nasru Technologies",
   alternates: { canonical: "/" },
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   robots: isProduction ? { index: true, follow: true } : { index: false, follow: false },
   icons: { icon: "/assets/img/logo.png" },
   openGraph: {

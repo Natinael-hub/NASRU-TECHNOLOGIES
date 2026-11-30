@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 const base = "https://nasrutechnologies.com";
-const pages = ["","about","solutions","secure","smart","software","global","training","partners","careers","contact"];
+const pages = ["","about","solutions","secure","smart","software","global","training","partners","careers","contact","privacy","cookies"];
 export default function sitemap(): MetadataRoute.Sitemap {
   return pages.map((page) => ({
     url: page ? `${base}/${page}` : base,
