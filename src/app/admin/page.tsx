@@ -10,6 +10,7 @@ type Counts = Record<NotificationTable, number | null>;
 const initialCounts: Counts = { contact_inquiries: null, training_inquiries: null, career_applications: null };
 
 const links: { href: string; label: string; table?: NotificationTable }[] = [
+  { href: "/admin/analytics", label: "Website analytics" },
   { href: "/admin/social", label: "Manage social media" },
   { href: "/admin/partners", label: "Manage partners" },
   { href: "/admin/jobs", label: "Manage job openings" },

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteSocialLinks } from "@/components/site-social-links";
 import { ArrowUpRight } from "lucide-react";
+import { CookiePreferencesButton } from "@/components/privacy-controls";
 const groups = [
   { title: "Services", links: [["IT & Cybersecurity","/secure"],["Training & Certification","/training"],["Hardware Procurement","/smart"],["Software & Cloud","/software"],["All Solutions","/solutions"]] },
   { title: "Company", links: [["About Nasru","/about"],["Contact Us","/contact"],["Partners","/partners"],["Global Solutions","/global"],["Careers","/careers"]] }
@@ -15,6 +16,6 @@ export function SiteFooter() {
       </div>
       {groups.map(group => <div key={group.title}><h2 className="mb-4 font-semibold text-white">{group.title}</h2><ul className="space-y-1">{group.links.map(([label,href]) => <li key={href}><Link href={href} className="inline-flex min-h-10 items-center text-sm text-muted transition hover:text-cyan">{label}</Link></li>)}</ul></div>)}
     </div>
-    <div className="border-t border-white/10"><div className="container-nasru flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:justify-between"><span>© {new Date().getFullYear()} Nasru Technologies LLC. All rights reserved.</span><span>Secure. Smart. Scalable.</span></div></div>
+    <div className="border-t border-white/10"><div className="container-nasru flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:justify-between"><span>© {new Date().getFullYear()} Nasru Technologies LLC. All rights reserved.</span><div className="flex flex-wrap gap-x-4 gap-y-2"><Link href="/privacy" className="hover:text-cyan">Privacy Policy</Link><Link href="/cookies" className="hover:text-cyan">Cookie Policy</Link><CookiePreferencesButton/></div></div></div>
   </footer>;
 }
