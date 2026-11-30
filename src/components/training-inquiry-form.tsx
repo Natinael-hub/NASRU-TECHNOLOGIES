@@ -5,8 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
-const formats = ["Live online", "In person", "Self-paced", "E-course", "Corporate / group training", "Not sure yet"];
-export function TrainingInquiryForm() {
+export function TrainingInquiryForm({ formats }: { formats: readonly string[] }) {
   const params = useSearchParams();
   const course = (params.get("course") || "").slice(0, 180);
   const [status,setStatus] = useState<"idle"|"sending"|"success"|"error">("idle");
@@ -31,6 +30,7 @@ export function TrainingInquiryForm() {
         p_message:String(data.get("message")||""),
         website:String(data.get("website")||"")
       })});
+      if(response.status===403){setError("This training format is unavailable in your region. Please refresh the page and select an available format.");setStatus("error");return;}
       if(!response.ok) throw new Error("Unable to submit inquiry");
       form.reset();
       setStatus("success");

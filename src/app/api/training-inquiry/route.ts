@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { notifyInquiry } from "@/lib/inquiry-notifications";
+import { isTrainingFormatAllowed } from "@/lib/training-formats";
 export const runtime = "nodejs";
 function clean(value: unknown, max: number) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 export async function POST(req: Request) {
@@ -11,6 +12,7 @@ export async function POST(req: Request) {
   const name = clean(raw.p_name, 120), email = clean(raw.p_email, 254).toLowerCase(), organization = clean(raw.p_organization, 150), phone = clean(raw.p_phone, 40), course = clean(raw.p_course, 180), format = clean(raw.p_format, 120), message = clean(raw.p_message, 3000);
   const participants = raw.p_participants == null ? null : raw.p_participants;
   if (!name || !course || !format || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (participants !== null && (typeof participants !== "number" || !Number.isInteger(participants) || participants < 1 || participants > 10000))) return NextResponse.json({ error: "Please check your inquiry details." }, { status: 400 });
+  if (!isTrainingFormatAllowed(req.headers.get("x-vercel-ip-country"), format)) return NextResponse.json({ error: "This training format is unavailable in your region." }, { status: 403 });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return NextResponse.json({ error: "Inquiry service unavailable." }, { status: 503 });
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
