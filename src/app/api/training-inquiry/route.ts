@@ -1,0 +1,21 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { notifyInquiry } from "@/lib/inquiry-notifications";
+export const runtime = "nodejs";
+function clean(value: unknown, max: number) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+export async function POST(req: Request) {
+  let raw: Record<string, unknown>;
+  try { const body = await req.json(); if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error(); raw = body; }
+  catch { return NextResponse.json({ error: "Invalid submission." }, { status: 400 }); }
+  if (raw.website) return NextResponse.json({ ok: true });
+  const name = clean(raw.p_name, 120), email = clean(raw.p_email, 254).toLowerCase(), organization = clean(raw.p_organization, 150), phone = clean(raw.p_phone, 40), course = clean(raw.p_course, 180), format = clean(raw.p_format, 120), message = clean(raw.p_message, 3000);
+  const participants = raw.p_participants == null ? null : raw.p_participants;
+  if (!name || !course || !format || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (participants !== null && (typeof participants !== "number" || !Number.isInteger(participants) || participants < 1 || participants > 10000))) return NextResponse.json({ error: "Please check your inquiry details." }, { status: 400 });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return NextResponse.json({ error: "Inquiry service unavailable." }, { status: 503 });
+  const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error } = await supabase.rpc("submit_training_inquiry", { p_course: course, p_name: name, p_email: email, p_phone: phone, p_organization: organization, p_format: format, p_participants: participants, p_message: message });
+  if (error) { console.error("Training inquiry database error", error.code); return NextResponse.json({ error: "Unable to save inquiry." }, { status: 500 }); }
+  await notifyInquiry("Training", email, [["Name", name], ["Email", email], ["Organization", organization], ["Phone", phone], ["Course", course], ["Format", format], ["Participants", participants === null ? "" : String(participants)], ["Message", message]]);
+  return NextResponse.json({ ok: true });
+}

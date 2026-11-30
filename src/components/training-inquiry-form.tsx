@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
@@ -20,10 +19,8 @@ export function TrainingInquiryForm() {
     setStatus("sending");setError("");
     const data=new FormData(form);
     try {
-      const supabase=getSupabaseBrowserClient();
-      if(!supabase) throw new Error("Service unavailable");
       const participants=String(data.get("participants")||"").trim();
-      const {error:submitError}=await supabase.rpc("submit_training_inquiry",{
+      const response=await fetch("/api/training-inquiry",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
         p_course:String(data.get("course")||""),
         p_name:String(data.get("full_name")||""),
         p_email:String(data.get("email")||""),
@@ -31,9 +28,10 @@ export function TrainingInquiryForm() {
         p_organization:String(data.get("organization")||""),
         p_format:String(data.get("preferred_format")||""),
         p_participants:participants?Number(participants):null,
-        p_message:String(data.get("message")||"")
-      });
-      if(submitError) throw submitError;
+        p_message:String(data.get("message")||""),
+        website:String(data.get("website")||"")
+      })});
+      if(!response.ok) throw new Error("Unable to submit inquiry");
       form.reset();
       setStatus("success");
     } catch {
@@ -43,6 +41,7 @@ export function TrainingInquiryForm() {
   }
   if(status==="success") return <div className="rounded-3xl border border-emerald-200 bg-white p-8 shadow-sm sm:p-12" role="status"><CheckCircle2 className="text-emerald-700" size={40}/><h2 className="mt-5 text-3xl font-bold text-slate-900">Your inquiry has been sent.</h2><p className="mt-4 leading-8 text-slate-600">Thank you for your interest. This is a training inquiry, not an enrollment or payment confirmation. Our team will follow up about availability and next steps.</p><Link href="/training" className="mt-6 inline-flex items-center gap-2 font-semibold text-cyan-800"><ArrowLeft size={17}/> Back to courses</Link></div>;
   return <form onSubmit={submit} className="grid gap-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+    <div className="hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     <input type="hidden" name="inquiry_type" value="Training program inquiry"/>
     <input type="hidden" name="_subject" value="Nasru Technologies — Training Inquiry"/>
     <div className="grid gap-5 sm:grid-cols-2">
