@@ -15,6 +15,7 @@ const links: { href: string; label: string; table?: NotificationTable }[] = [
   { href: "/admin/partners", label: "Manage partners" },
   { href: "/admin/jobs", label: "Manage job openings" },
   { href: "/admin/careers", label: "Career applications", table: "career_applications" },
+  { href: "/admin/training-orders", label: "Training Orders & Payments" },
   { href: "/admin/registrations", label: "Manage registrations" },
   { href: "/admin/contact-inquiries", label: "Contact inquiries", table: "contact_inquiries" },
   { href: "/admin/inquiries", label: "View inquiries", table: "training_inquiries" },
