@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { paidTrainingFormat } from "@/lib/training-checkout";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
 export function TrainingInquiryForm({ formats }: { formats: readonly string[] }) {
@@ -10,6 +11,10 @@ export function TrainingInquiryForm({ formats }: { formats: readonly string[] })
   const course = (params.get("course") || "").slice(0, 180);
   const [status,setStatus] = useState<"idle"|"sending"|"success"|"error">("idle");
   const [error,setError] = useState("");
+  const [selectedCourse,setSelectedCourse] = useState(course);
+  const [selectedFormat,setSelectedFormat] = useState("");
+  const [quantity,setQuantity] = useState("");
+  const paidFormat = paidTrainingFormat(selectedCourse, selectedFormat, quantity.trim() ? Number(quantity) : null);
   async function submit(event:React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(status==="sending") return;
@@ -31,7 +36,9 @@ export function TrainingInquiryForm({ formats }: { formats: readonly string[] })
         website:String(data.get("website")||"")
       })});
       if(response.status===403){setError("This training format is unavailable in your region. Please refresh the page and select an available format.");setStatus("error");return;}
-      if(!response.ok) throw new Error("Unable to submit inquiry");
+      const result = await response.json().catch(()=>null) as {ok?:boolean;error?:string;checkoutUrl?:string}|null;
+      if(!response.ok){setError(result?.error || "Unable to submit your request. Please try again.");setStatus("error");return;}
+      if(result?.checkoutUrl){const destination=new URL(result.checkoutUrl);if(destination.protocol!=="https:"||destination.hostname!=="buy.stripe.com")throw new Error("Invalid checkout destination");window.location.assign(destination.href);return;}
       form.reset();
       setStatus("success");
     } catch {
@@ -50,14 +57,14 @@ export function TrainingInquiryForm({ formats }: { formats: readonly string[] })
       <label className="grid gap-2 text-sm font-semibold text-slate-900">Phone number<input name="phone" type="tel" autoComplete="tel" maxLength={40} className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-slate-900"/></label>
       <label className="grid gap-2 text-sm font-semibold text-slate-900">Organization<input name="organization" autoComplete="organization" maxLength={150} className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-slate-900"/></label>
     </div>
-    <label className="grid gap-2 text-sm font-semibold text-slate-900">Course or certification *<input name="course" defaultValue={course} required maxLength={180} placeholder="e.g. ISO/IEC 27001 Lead Implementer" className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-slate-900"/></label>
+    <label className="grid gap-2 text-sm font-semibold text-slate-900">Course or certification *<input name="course" value={selectedCourse} onChange={e=>setSelectedCourse(e.target.value)} required maxLength={180} placeholder="e.g. ISO/IEC 27001 Lead Implementer" className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-slate-900"/></label>
     <div className="grid gap-5 sm:grid-cols-2">
-      <label className="grid gap-2 text-sm font-semibold text-slate-900">Preferred format *<select name="preferred_format" required defaultValue="" className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-slate-900"><option value="" disabled>Select a format</option>{formats.map(f=><option key={f} value={f}>{f}</option>)}</select></label>
-      <label className="grid gap-2 text-sm font-semibold text-slate-900">Number of participants<input name="participants" type="number" min={1} max={10000} placeholder="1" className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-slate-900"/></label>
+      <label className="grid gap-2 text-sm font-semibold text-slate-900">Preferred format *<select name="preferred_format" required value={selectedFormat} onChange={e=>setSelectedFormat(e.target.value)} className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-slate-900"><option value="" disabled>Select a format</option>{formats.map(f=><option key={f} value={f}>{f}</option>)}</select></label>
+      <label className="grid gap-2 text-sm font-semibold text-slate-900">Number of participants<input name="participants" type="number" value={quantity} onChange={e=>setQuantity(e.target.value)} min={1} max={10000} placeholder="1" className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-slate-900"/></label>
     </div>
     <label className="grid gap-2 text-sm font-semibold text-slate-900">Preferred timing or questions<textarea name="message" rows={4} maxLength={3000} placeholder="Tell us your preferred dates, location, or questions about the program." className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900"/></label>
-    <p className="text-sm leading-7 text-slate-600">Submitting this form requests information only. It does not reserve a seat, enroll you in a course, or charge a payment. Please do not submit sensitive credentials or financial information.</p>
+    <p className="text-sm leading-7 text-slate-600">{paidFormat ? "Your registration details will be saved before you are redirected to Stripe, where you can review the price and complete payment for one participant. Course access is subject to confirmed payment and NASRU processing. Do not enter card details here." : "Submitting this form requests information only. It does not reserve a seat, enroll you in a course, or charge a payment. Group training requests are reviewed separately. Please do not submit sensitive credentials or financial information."}</p>
     {status==="error"&&<p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
-    <button type="submit" disabled={status==="sending"} className="button-primary w-full disabled:cursor-wait disabled:opacity-60 sm:w-fit">{status==="sending"?"Sending inquiry…":"Send Training Inquiry"} <ArrowUpRight size={18}/></button>
+    <button type="submit" disabled={status==="sending"} className="button-primary w-full disabled:cursor-wait disabled:opacity-60 sm:w-fit">{status==="sending"?(paidFormat?"Preparing secure checkout…":"Sending inquiry…"):paidFormat?"Continue to secure payment":"Send Training Inquiry"} <ArrowUpRight size={18}/></button>
   </form>;
 }
