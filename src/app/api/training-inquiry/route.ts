@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const candidate=eligibleIndividualFormat(format,participants as number|null);
   const config=paymentConfiguration();
   const orderDb=ordersService();
-  let offer:{id:string;course_title:string;format:string;amount_cents:number;currency:string;stripe_payment_link:string;stripe_payment_link_id:string}|null=null;
+  let offer:{id:string;course_title:string;format:string;amount_cents:number;currency:string;stripe_payment_link:string;stripe_payment_link_id:string;promotions_allowed:boolean;max_discount_percent:number}|null=null;
   let link:URL|null=null;
   const quotedId=typeof raw.p_offer_id==="string"?raw.p_offer_id:null;
   const quotedAmount=typeof raw.p_expected_amount==="number"?raw.p_expected_amount:null;
@@ -31,9 +31,9 @@ export async function POST(req: Request) {
     const matching=findPaymentOffer(publicOffers,course,format,participants as number|null);
     if(matching){
       if(!config||!orderDb)return NextResponse.json({error:"Online checkout is unavailable in this environment."},{status:503});
-      const {data,error}=await orderDb.from("training_course_payment_options").select("id,course_title,format,amount_cents,currency,stripe_payment_link,stripe_payment_link_id").eq("course_key",normalizedCourseTitle(course)).eq("format",format).eq("livemode",config.livemode).eq("enabled",true).maybeSingle();
+      const {data,error}=await orderDb.from("training_course_payment_options").select("id,course_title,format,amount_cents,currency,stripe_payment_link,stripe_payment_link_id,promotions_allowed,max_discount_percent").eq("course_key",normalizedCourseTitle(course)).eq("format",format).eq("livemode",config.livemode).eq("enabled",true).maybeSingle();
       if(error)return NextResponse.json({error:"Payment options are temporarily unavailable."},{status:503});
-      if(!data||data.id!==quotedId||data.amount_cents!==quotedAmount)return NextResponse.json({error:"The course price or availability has changed. Refresh this page to review the current details."},{status:409});
+      if(!data||data.id!==quotedId||data.amount_cents!==quotedAmount||data.promotions_allowed!==matching.promotions_allowed||data.max_discount_percent!==matching.max_discount_percent)return NextResponse.json({error:"The course price or availability has changed. Refresh this page to review the current details."},{status:409});
       offer=data;
       link=stripePaymentUrl(data.stripe_payment_link,config.livemode);
       if(!link)return NextResponse.json({error:"Online checkout is temporarily unavailable. Please contact NASRU."},{status:503});
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     if (typeof inquiryId !== "string") return NextResponse.json({error:"Registration could not be linked to payment."},{status:500});
     const {data:order,error:orderError}=await orderDb.from("training_orders").insert({
       inquiry_id:inquiryId,course:offer.course_title,format:offer.format,full_name:name,email,livemode:config.livemode,
-      expected_amount:offer.amount_cents,currency:offer.currency,stripe_payment_link_id:offer.stripe_payment_link_id
+      expected_amount:offer.amount_cents,currency:offer.currency,stripe_payment_link_id:offer.stripe_payment_link_id,promotions_allowed:offer.promotions_allowed,max_discount_percent:offer.max_discount_percent
     }).select("id").single();
     if(orderError||!order?.id){console.error("Training order creation failed",orderError?.code);return NextResponse.json({error:"Your inquiry was saved but checkout could not be opened. Please contact NASRU."},{status:500});}
     orderId=order.id;

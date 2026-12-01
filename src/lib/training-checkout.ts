@@ -1,5 +1,5 @@
 export type PaidTrainingFormat="E-course"|"Self-paced";
-export type PaymentOffer={id:string;course_title:string;course_key:string;format:PaidTrainingFormat;amount_cents:number;currency:string};
+export type PaymentOffer={id:string;course_title:string;course_key:string;format:PaidTrainingFormat;amount_cents:number;currency:string;promotions_allowed:boolean;max_discount_percent:number};
 export function normalizedCourseTitle(course:string):string {
  const normalized=course.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
  return /^iso(?: iec)? 27001(?: 2022)? lead implementer(?: 2022)?$/.test(normalized)?"iso iec 27001 lead implementer":normalized;

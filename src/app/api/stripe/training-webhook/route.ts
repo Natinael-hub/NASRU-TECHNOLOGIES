@@ -46,12 +46,13 @@ export async function POST(req:Request) {
  // Other Stripe products may also emit refunds. Audit only those with a payment intent; unmatched entries require reconciliation.
  const intent=str(o.payment_intent);
  if(refund&&!intent)return NextResponse.json({received:true});
- const details=object(o.customer_details);
- const {data:outcome,error}=await db.rpc("record_training_payment_event",{
+ const details=object(o.customer_details), totals=object(o.total_details);
+ const {data:outcome,error}=await db.rpc("record_training_payment_event_v2",{
   p_event_id:id,p_event_type:type,p_live:live,p_order_id:refund?null:uuid(o.client_reference_id),p_link:refund?null:str(o.payment_link),
   p_session:refund?null:str(o.id),p_intent:intent,p_email:refund?null:(str(details.email)||str(o.customer_email)),
   p_currency:str(o.currency),p_subtotal:refund?null:integer(o.amount_subtotal),p_total:integer(refund?o.amount:o.amount_total),
-  p_refunded:refund?integer(o.amount_refunded):null,p_payment_status:refund?null:str(o.payment_status)
+  p_refunded:refund?integer(o.amount_refunded):null,p_payment_status:refund?null:str(o.payment_status),
+  p_discount:refund?null:integer(totals.amount_discount),p_tax:refund?null:integer(totals.amount_tax),p_shipping:refund?null:integer(totals.amount_shipping)
  });
  if(error){console.error("Training payment event database error",error.code);return NextResponse.json({error:"Temporary processing failure"},{status:500});}
  // Payment state is committed before sending. Retry emails only for a previously accepted payment event.

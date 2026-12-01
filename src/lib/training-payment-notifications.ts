@@ -6,7 +6,7 @@ type Job={kind:"customer"|"admin";first_attempt_at:string|null;payload:Payload|n
 const currency=(amount:number,code:string)=>new Intl.NumberFormat("en-US",{style:"currency",currency:code.toUpperCase()}).format(amount/100);
 const MAX_RETRY_AGE=23*60*60*1000;
 export async function processPaidTrainingNotifications(db:DB,orderId:string):Promise<boolean> {
- const {data:order,error:readError}=await db.from("training_orders").select("id,full_name,email,course,format,amount_paid,currency,payment_status,review_required,livemode").eq("id",orderId).maybeSingle();
+ const {data:order,error:readError}=await db.from("training_orders").select("id,full_name,email,course,format,amount_paid,amount_discount,expected_amount,currency,payment_status,review_required,livemode").eq("id",orderId).maybeSingle();
  if(readError)throw new Error("Order read failed");
  if(!order||!order.livemode)return true;
  const {data:jobs,error:listError}=await db.from("training_payment_notifications").select("kind,first_attempt_at,payload").eq("order_id",orderId).eq("status","pending");
@@ -24,7 +24,7 @@ export async function processPaidTrainingNotifications(db:DB,orderId:string):Pro
  const contact="contact@nasrutechnologies.com";
  const adminRecipients=(process.env.INQUIRY_NOTIFICATION_TO||"nbekele@nasrutechnologies.com").split(",").map(x=>x.trim()).filter(Boolean);
  const amount=currency(order.amount_paid,order.currency);
- const details=["Course: "+order.course,"Format: "+order.format,"Amount paid: "+amount,"Order reference: "+order.id].join("\n");
+ const details=["Course: "+order.course,"Format: "+order.format,...(order.amount_discount>0?["Standard price: "+currency(order.expected_amount,order.currency),"Discount applied: "+currency(order.amount_discount,order.currency)]:[]),"Amount paid: "+amount,"Order reference: "+order.id].join("\n");
  const results=await Promise.all((jobs as Job[]).map(async job=>{
   const kind=job.kind;
   if(job.first_attempt_at&&Date.now()-Date.parse(job.first_attempt_at)>=MAX_RETRY_AGE){await update(kind,{status:"needs_attention",last_error:"Automatic retry window expired; check Resend before sending manually."});return true;}
