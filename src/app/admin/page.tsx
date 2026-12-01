@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 
-const notificationTables = ["contact_inquiries", "training_inquiries", "career_applications"] as const;
+const notificationTables = ["contact_inquiries", "training_inquiries", "career_applications", "training_orders"] as const;
 type NotificationTable = typeof notificationTables[number];
 type Counts = Record<NotificationTable, number | null>;
-const initialCounts: Counts = { contact_inquiries: null, training_inquiries: null, career_applications: null };
+const initialCounts: Counts = { contact_inquiries: null, training_inquiries: null, career_applications: null, training_orders: null };
 
 const links: { href: string; label: string; table?: NotificationTable }[] = [
   { href: "/admin/analytics", label: "Website analytics" },
@@ -15,7 +15,7 @@ const links: { href: string; label: string; table?: NotificationTable }[] = [
   { href: "/admin/partners", label: "Manage partners" },
   { href: "/admin/jobs", label: "Manage job openings" },
   { href: "/admin/careers", label: "Career applications", table: "career_applications" },
-  { href: "/admin/training-orders", label: "Training Orders & Payments" },
+  { href: "/admin/training-orders", label: "Training Orders & Payments", table: "training_orders" },
   { href: "/admin/registrations", label: "Manage registrations" },
   { href: "/admin/contact-inquiries", label: "Contact inquiries", table: "contact_inquiries" },
   { href: "/admin/inquiries", label: "View inquiries", table: "training_inquiries" },
@@ -60,7 +60,8 @@ export default function AdminPage() {
       busy = true;
       try {
         const results = await Promise.all(notificationTables.map(async table => {
-          const { count, error } = await client.from(table).select("id", { count: "exact", head: true }).eq("status", "new");
+          const base = client.from(table).select("id", { count: "exact", head: true });
+          const { count, error } = await (table === "training_orders" ? base.eq("livemode", true).eq("payment_status", "paid").eq("enrollment_status", "pending").eq("review_required", false) : base.eq("status", "new"));
           return { table, count: error ? null : count };
         }));
         if (!active) return;
@@ -106,7 +107,7 @@ export default function AdminPage() {
               return <Link key={link.href} href={link.href} className="button-primary relative inline-flex overflow-visible">
                 {link.label}
                 {count !== null && count > 0 && <span className="pointer-events-none absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold leading-none text-white ring-2 ring-white" aria-hidden="true">{count > 99 ? "99+" : count}</span>}
-                {count !== null && count > 0 && <span className="sr-only">, {count} new</span>}
+                {count !== null && count > 0 && <span className="sr-only">, {count} {link.table === "training_orders" ? "paid orders awaiting enrollment" : "new"}</span>}
               </Link>;
             })}
             <button onClick={signOut} className="button-secondary">Sign out</button>

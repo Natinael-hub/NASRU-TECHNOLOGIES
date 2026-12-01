@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { processPaidTrainingNotifications } from "@/lib/training-payment-notifications";
 import { ordersService, paymentConfiguration } from "@/lib/training-orders-server";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -34,12 +35,20 @@ export async function POST(req:Request) {
  const intent=str(o.payment_intent);
  if(refund&&!intent)return NextResponse.json({received:true});
  const details=object(o.customer_details);
- const {error}=await db.rpc("record_training_payment_event",{
+ const {data:outcome,error}=await db.rpc("record_training_payment_event",{
   p_event_id:id,p_event_type:type,p_live:live,p_order_id:refund?null:uuid(o.client_reference_id),p_link:refund?null:str(o.payment_link),
   p_session:refund?null:str(o.id),p_intent:intent,p_email:refund?null:(str(details.email)||str(o.customer_email)),
   p_currency:str(o.currency),p_subtotal:refund?null:integer(o.amount_subtotal),p_total:integer(refund?o.amount:o.amount_total),
   p_refunded:refund?integer(o.amount_refunded):null,p_payment_status:refund?null:str(o.payment_status)
  });
  if(error){console.error("Training payment event database error",error.code);return NextResponse.json({error:"Temporary processing failure"},{status:500});}
+ // Payment state is committed before sending. Retry emails only for a previously accepted payment event.
+ if(live&&!refund&&["paid","already_paid","duplicate"].includes(String(outcome))){
+  try{
+   const {data:audit,error:auditError}=await db.from("training_payment_events").select("order_id,outcome").eq("event_id",id).maybeSingle();
+   if(auditError)throw new Error("Payment audit read failed");
+   if(audit?.order_id&&["paid","already_paid"].includes(audit.outcome)&&!await processPaidTrainingNotifications(db,audit.order_id))return NextResponse.json({error:"Temporary email processing failure"},{status:500});
+  }catch{console.error("Training payment notification processing failed");return NextResponse.json({error:"Temporary notification processing failure"},{status:500});}
+ }
  return NextResponse.json({received:true});
 }
