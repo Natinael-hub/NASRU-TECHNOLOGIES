@@ -21,6 +21,7 @@ const links: { href: string; label: string; table?: NotificationTable }[] = [
   { href: "/admin/inquiries", label: "View inquiries", table: "training_inquiries" },
   { href: "/admin/sessions", label: "Manage sessions" },
   { href: "/admin/courses", label: "Manage courses" },
+  { href: "/admin/course-payments", label: "Course Payment Management" },
 ];
 
 export default function AdminPage() {

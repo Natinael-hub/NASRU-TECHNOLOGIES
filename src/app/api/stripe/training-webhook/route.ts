@@ -30,7 +30,19 @@ export async function POST(req:Request) {
  if(event.account)return NextResponse.json({received:true});
  if(!type||!["checkout.session.completed","checkout.session.async_payment_succeeded","checkout.session.async_payment_failed","charge.refunded"].includes(type))return NextResponse.json({received:true});
  const o=object(object(event.data).object),refund=type==="charge.refunded";
- if(!refund&&(o.mode!=="payment"||str(o.payment_link)!==config.linkId))return NextResponse.json({received:true});
+ if(!refund){
+  const linkId=str(o.payment_link);
+  if(o.mode!=="payment"||!linkId?.startsWith("plink_"))return NextResponse.json({received:true});
+  const reference=uuid(o.client_reference_id);
+  // Accept historical order snapshots even after an administrator changes or disables a link.
+  const knownOrder=reference?await db.from("training_orders").select("id").eq("id",reference).eq("livemode",live).maybeSingle():null;
+  if(knownOrder?.error)return NextResponse.json({error:"Temporary order lookup failure"},{status:500});
+  if(!knownOrder?.data){
+   const {data:known,error:knownError}=await db.from("training_course_payment_options").select("id").eq("stripe_payment_link_id",linkId).eq("livemode",live).limit(1);
+   if(knownError)return NextResponse.json({error:"Temporary payment link lookup failure"},{status:500});
+   if(!known?.length&&linkId!==process.env.STRIPE_TRAINING_PAYMENT_LINK_ID)return NextResponse.json({received:true});
+  }
+ }
  // Other Stripe products may also emit refunds. Audit only those with a payment intent; unmatched entries require reconciliation.
  const intent=str(o.payment_intent);
  if(refund&&!intent)return NextResponse.json({received:true});
