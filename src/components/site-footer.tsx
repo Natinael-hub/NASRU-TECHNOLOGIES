@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { CookiePreferencesButton } from "@/components/privacy-controls";
 const groups = [
   { title: "Services", links: [["IT & Cybersecurity","/secure"],["Training & Certification","/training"],["Hardware Procurement","/smart"],["Software & Cloud","/software"],["All Solutions","/solutions"]] },
-  { title: "Company", links: [["About Nasru","/about"],["Contact Us","/contact"],["Partners","/partners"],["Global Solutions","/global"],["Careers","/careers"]] }
+  { title: "Company", links: [["About Nasru","/about"],["Contact Us","/contact"],["Partners","/partners"],["Global Solutions","/global"],["Careers","/careers"],["Resources","/resources"]] }
 ];
 export function SiteFooter() {
   return <footer className="border-t border-white/10 bg-[#060E1A]">

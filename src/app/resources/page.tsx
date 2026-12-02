@@ -1,0 +1,7 @@
+import type {Metadata} from "next";
+import {ResourceCategoryCards} from "@/components/resource-cards";
+import {ResourceListing} from "@/components/resource-listing";
+import {listPublishedResources} from "@/lib/resources-server";
+export const dynamic="force-dynamic";
+export const metadata:Metadata={title:"Resources & Insights",description:"Explore NASRU Technologies news, articles, webinars, guides and whitepapers on cybersecurity, IT and professional training.",alternates:{canonical:"/resources"}};
+export default async function ResourcesPage(){const posts=await listPublishedResources(undefined,120);return <main id="main-content"><section className="hero-glow border-b border-white/10"><div className="container-nasru py-12 sm:py-20"><p className="eyebrow">NASRU Resources</p><h1 className="mt-4 max-w-4xl text-4xl font-extrabold text-white sm:text-6xl">Knowledge. Insights. <span className="text-cyan">Innovation.</span></h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">Stay informed, expand your expertise and explore the latest from NASRU Technologies.</p></div></section><section className="container-nasru py-10 sm:py-12"><h2 className="mb-6 text-2xl font-bold text-slate-900">Explore our resources</h2><ResourceCategoryCards/><div className="mt-10"><h2 className="mb-5 text-2xl font-bold text-slate-900">Latest resources</h2><ResourceListing posts={posts||[]} unavailable={posts===null}/></div></section></main>;}

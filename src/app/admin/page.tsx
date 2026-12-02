@@ -13,6 +13,7 @@ const links: { href: string; label: string; table?: NotificationTable }[] = [
   { href: "/admin/analytics", label: "Website analytics" },
   { href: "/admin/training-revenue", label: "Training Revenue Analytics" },
   { href: "/admin/social", label: "Manage social media" },
+  { href: "/admin/resources", label: "Manage Resources" },
   { href: "/admin/partners", label: "Manage partners" },
   { href: "/admin/jobs", label: "Manage job openings" },
   { href: "/admin/careers", label: "Career applications", table: "career_applications" },
