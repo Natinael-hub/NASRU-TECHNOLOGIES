@@ -9,6 +9,7 @@ const resources=[{label:"All Resources",href:"/resources"},...resourceCategories
 const links = [
   { label: "Home", href: "/" },
   { label: "Training", href: "/training" },
+  { label: "VEYTRIX", href: "https://veytrix.nasrutechnologies.com" },
   { label: "About", href: "/about" },
   { label: "Partners", href: "/partners" },
   { label: "Careers", href: "/careers" }
