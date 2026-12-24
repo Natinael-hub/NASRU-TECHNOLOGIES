@@ -1,0 +1,53 @@
+.nasru-ai section{position:relative;width:min(460px,49%);height:min(730px,90dvh);display:flex;flex-direction:column;background:white;box-shadow:0 30px 75px #00131e66;border-radius:24px;overflow:hidden}.nasru-ai [hidden]{display:none!important}
+.nasru-ai header{padding:19px 21px;border-bottom:1px solid #dfebf1;gap:8px}.nasru-ai header div{margin-right:auto}.nasru-ai header b{font-size:17px}.nasru-ai small{display:block;color:#536b80;font-size:12px}
+.nasru-ai button,.nasru-ai input,.nasru-ai textarea{font:inherit;color:inherit}.nasru-ai button{border:0;background:transparent;padding:9px;border-radius:12px;cursor:pointer;font-weight:600}.nasru-ai button:hover{background:#e7f4fb}.nasru-ai button:disabled{cursor:default;opacity:.55}.nasru-ai svg{width:19px;height:19px;flex:none;vertical-align:middle}
+.nasru-ai .stream,.nasru-ai .draft{flex:1;overflow:auto;padding:22px;background:#f4f8fc;overflow-wrap:anywhere}
+.nasru-ai article{background:white;padding:13px 16px;border-radius:5px 18px 18px;width:fit-content;max-width:94%;margin:0 0 15px;white-space:pre-line;box-shadow:0 2px 5px #0820400a}
+.nasru-ai .me{background:#075caa;color:white;margin-left:auto;border-radius:18px 5px 18px 18px}
+.nasru-ai nav{display:grid;gap:8px}.nasru-ai nav button{display:flex;align-items:center;gap:10px;background:white;text-align:left;border:1px solid #c9dfea;padding:12px 14px;color:#07568f;font-size:14px}.nasru-ai nav svg:last-child{margin-left:auto;width:15px}
+.nasru-ai footer{padding:8px 18px 15px}.nasru-ai .contact{color:#07568f;font-size:13px;margin-bottom:6px}.nasru-ai .contact svg{width:16px}
+.nasru-ai .composer{padding:7px 8px 7px 14px;border-radius:16px;border:1px solid #bbcfdf}.nasru-ai .composer:focus-within{outline:2px solid #1793bc}.nasru-ai .composer textarea{width:100%;outline:none;border:0;resize:none;font-size:16px}.nasru-ai .composer button,.nasru-ai .cta,.nasru-ai .launch{background:#075caa;color:white}.nasru-ai .composer button{border-radius:50%;width:40px;height:40px;flex:none}.nasru-ai .cta,.nasru-ai .launch{border-radius:13px;padding:11px 15px;display:inline-flex}.nasru-ai .cta:hover,.nasru-ai .launch:hover,.nasru-ai .composer button:hover{background:#124372}.nasru-ai footer small{text-align:center;font-size:11px;margin-top:10px}
+.nasru-ai .typing i{display:inline-block;width:7px;height:7px;background:#317299;border-radius:50%;margin:0 2px;animation:nasru-typing 1s infinite alternate}.nasru-ai .typing i:nth-child(2){animation-delay:.2s}.nasru-ai .typing i:last-child{animation-delay:.4s}@keyframes nasru-typing{to{transform:translateY(-6px);opacity:.3}}@media(prefers-reduced-motion:reduce){.nasru-ai .typing i{animation:none}}
+@media(max-width:900px){.nasru-ai main{padding:3vh 4vw}.nasru-ai section{width:54%}}
+@media(max-width:730px){.nasru-ai section{position:fixed;inset:0;height:100dvh;width:100%;border-radius:0}.nasru-ai header{padding:14px}.nasru-ai .stream,.nasru-ai .draft{padding:15px}.nasru-ai footer{padding:4px 13px max(10px,env(safe-area-inset-bottom))}.nasru-ai aside{width:100%}.nasru-ai main{padding:6vw}.nasru-ai footer small{font-size:10px}}
+.nasru-ai .draft select{display:block;background:white;color:inherit;border:1px solid #c6d9e8;border-radius:10px;padding:10px;width:100%;font:400 16px system-ui;margin:6px 0 14px}
+.nasru-ai .actions{display:flex;justify-content:space-between;gap:3px}.nasru-ai .draft .choice{display:flex;gap:10px;align-items:flex-start;font-weight:500;padding:14px;background:white;border-radius:12px}.nasru-ai .choice input{width:18px;flex:none;height:18px;margin:2px 0;accent-color:#075caa}
+.nasru-ai .draft form{padding-bottom:12px}.nasru-ai .draft p{line-height:1.4}.nasru-ai .draft pre{line-height:1.6}.nasru-ai .draft h2{letter-spacing:-.04em}.nasru-ai [role=alert]{color:#9e352b}
+@media(max-width:400px){.nasru-ai .contact{font-size:12px;gap:5px;padding:8px 3px}}
+
+.nasru-ai{position:fixed;right:22px;bottom:22px;z-index:65;font:15px/1.5 system-ui,sans-serif;color:#112f47}
+.nasru-ai section{width:min(418px,94vw);height:min(680px,calc(100dvh - 118px));border:1px solid #c2dce5;outline:0}
+.nasru-ai header,.nasru-ai footer{color-scheme:light;background:white;color:#112f47}
+.nasru-ai header,.nasru-ai .row,.nasru-ai .contact,.nasru-ai .composer,.nasru-ai .launch,.nasru-ai .cta{display:flex;align-items:center;gap:9px}
+.nasru-ai .cta{display:inline-flex}
+.nasru-ai header img{width:40px;height:40px}
+.nasru-ai .stream,.nasru-ai .draft{overscroll-behavior:contain}
+.nasru-ai .launch{position:static;padding:13px 19px;background:#092941;border:1px solid #47dbea;box-shadow:0 5px 24px #00183340;border-radius:32px;font-size:15px;color:white}
+.nasru-ai .launch svg{color:#62ecfa;width:22px;height:22px}
+.nasru-ai .launch:hover{background:#0a4660}
+.nasru-ai .draft p,.nasru-ai .confirm p{margin:12px 0}
+.nasru-ai .draft h2{font-size:22px;font-weight:700;margin-top:20px}
+.nasru-ai .draft pre{margin:12px 0}
+.nasru-ai .draft input[type=checkbox]{appearance:auto}
+.nasru-ai .me,.nasru-ai .cta,.nasru-ai .composer button{background:#07667a}
+.nasru-ai nav button,.nasru-ai .contact{color:#036578}
+.nasru-ai :focus-visible{outline:2px solid #0786a4;outline-offset:1px}
+.nasru-ai .composer textarea:focus-visible{outline:none}
+body:has(aside[aria-label="Cookie preferences"],#mobile-nav) .nasru-ai{display:none}
+@media(max-width:730px){
+ .nasru-ai{bottom:max(15px,env(safe-area-inset-bottom));right:15px}
+ .nasru-ai section{width:100%;height:100dvh;border:none}
+ .nasru-ai header{padding-top:max(14px,env(safe-area-inset-top))}
+ .nasru-ai .launch{padding:14px}
+ .nasru-ai .launch span{display:none}
+ body:has(.nasru-ai section:not([hidden])){overflow:hidden}
+}
+/* Leave full-width mobile actions unobstructed. */
+@media(max-width:730px){
+ .nasru-ai .launch{position:fixed;top:15px;right:calc(1.25rem + 56px);bottom:auto;width:46px;height:46px;justify-content:center;padding:0}
+ body:has(.nasru-ai) .nasru-overlay-header a[aria-label="Nasru Technologies home"]{margin-right:52px}
+}
+@media(min-width:640px) and (max-width:730px){.nasru-ai .launch{right:calc(2rem + 56px)}}
+@media(max-width:430px){
+ body:has(.nasru-ai) .nasru-overlay-header a[aria-label="Nasru Technologies home"]>span{font-size:12px;line-height:1.35;max-width:136px}
+}

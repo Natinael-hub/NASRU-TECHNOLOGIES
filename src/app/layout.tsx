@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PrivacyControls } from "@/components/privacy-controls";
 import "./globals.css";
+import { NasruAssistant } from "@/components/nasru-assistant";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 const siteUrl = "https://nasrutechnologies.com";
@@ -70,5 +71,5 @@ const websiteJsonLd = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className={inter.className}><a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-cyan focus:p-4 text-midnight">Skip to content</a><SiteHeader/>{children}<SiteFooter/><PrivacyControls analyticsEnabled={isProduction && process.env.NEXT_PUBLIC_NASRU_WEB_ANALYTICS === "true"}/><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationJsonLd, websiteJsonLd]).replace(/</g, "\\u003c") }}/></body></html>;
+  return <html lang="en"><body className={inter.className}><a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-cyan focus:p-4 text-midnight">Skip to content</a><SiteHeader/>{children}<SiteFooter/><PrivacyControls analyticsEnabled={isProduction && process.env.NEXT_PUBLIC_NASRU_WEB_ANALYTICS === "true"}/> {(isProduction || process.env.VERCEL_ENV === "preview") && <NasruAssistant production={isProduction}/>}<script type="application/ld+json"  dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationJsonLd, websiteJsonLd]).replace(/</g, "\\u003c") }}/></body></html>;
 }

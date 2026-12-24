@@ -23,6 +23,7 @@ export default function AnalyticsPage() {
   const [loading,setLoading]=useState(true);
   const [counts,setCounts]=useState<Metric[]>([]);
   const [demand,setDemand]=useState<Demand[]>([]);
+  const [chat,setChat]=useState<{sessions:number;converted:number}|null>(null);
   const [limited,setLimited]=useState(false);
   useEffect(()=>{let active=true;void(async()=>{
     const s=getSupabaseBrowserClient();
@@ -36,10 +37,12 @@ export default function AnalyticsPage() {
     setAuthorized(true);
   })();return()=>{active=false;};},[router]);
   useEffect(()=>{if(!authorized)return;let active=true;const s=getSupabaseBrowserClient();if(!s)return;
-    setLoading(true);setError("");setCounts([]);setDemand([]);setLimited(false);
+    setLoading(true);setError("");setCounts([]);setChat(null);setDemand([]);setLimited(false);
     const since=new Date(Date.now()-period*86400000).toISOString();
     void(async()=>{
       try {
+        const stats=await s.rpc('nasru_chat_stats',{p_days:period})
+        if(active&&!stats.error)setChat(stats.data)
         const values=await Promise.all(metrics.map(async m=>{const {count,error:e}=await s.from(m.table).select("id",{count:"exact",head:true}).gte("created_at",since);return {label:m.label,count:e?null:count};}));
         if(!active)return;setCounts(values);
         const grouped=new Map<string,number>();let rows=0;
@@ -71,7 +74,11 @@ export default function AnalyticsPage() {
           {limited&&<p className="mt-4 text-xs text-slate-500">Course breakdown is based on up to the latest 5,000 inquiries in this period.</p>}</article>
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div className="flex items-center gap-2"><Globe className="text-cyan-700" size={23}/><h2 className="text-lg font-bold text-slate-900">Traffic & audience</h2></div><p className="mt-3 text-sm leading-6 text-slate-600">Vercel Web Analytics provides visitor counts, page views, visitor countries, referring websites and devices. Traffic is not yet imported into this admin portal.</p><div className="mt-5 grid grid-cols-2 gap-2">{["Visitors","Page views","Countries","Traffic sources","Devices","Popular pages"].map(x=><div key={x} className="rounded-lg border border-slate-200 p-3 text-sm text-slate-600">{x}<span className="mt-1 block text-xs text-slate-500">Vercel Analytics</span></div>)}</div><a href="https://vercel.com/meet-vendors-projects/nasru-nextjs-preview/analytics" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#087e99] px-4 py-3 text-sm font-semibold text-white">Open Vercel Analytics <ArrowUpRight size={16}/></a><p className="mt-3 text-xs leading-5 text-slate-500">Activation and analytics access are managed in Vercel. Optional tracking requires visitor consent. Inquiry counts are not conversion rates.</p></article>
         </div>
-        <SearchConsolePanel/>
+        <article className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900">
+        <h2 className="text-xl font-bold">Nasru Assistant</h2>
+        <p className="mt-1 text-sm text-slate-600">Opted-in sessions with a reply or inquiry. Conversion counts each session with a saved inquiry once.</p>
+        {chat?<dl className="mt-4 grid gap-4 sm:grid-cols-3">{[['Sessions',chat.sessions],['Sessions with inquiries',chat.converted],['Conversion',chat.sessions?(100*chat.converted/chat.sessions).toFixed(1)+'%':'—']].map(([label,value])=><div key={label}><dt className="text-sm">{label}</dt><dd className="text-2xl font-bold">{value}</dd></div>)}</dl>:<p>{loading?'Loading…':'Assistant totals unavailable.'}</p>}
+        </article><SearchConsolePanel/>
       </>}
     </section>
   </main>;

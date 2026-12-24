@@ -23,6 +23,9 @@ function read(): Preference | null {
 export function CookiePreferencesButton() {
   return <button type="button" className="text-left text-muted transition hover:text-cyan hover:underline" onClick={() => window.dispatchEvent(new Event(OPEN))}>Cookie preferences</button>;
 }
+export function permitsAssistantAnalytics(){
+ return !privacySignal() && read()?.analytics===true
+}
 export function PrivacyControls({ analyticsEnabled }: { analyticsEnabled: boolean }) {
   const pathname = usePathname();
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
